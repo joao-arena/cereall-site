@@ -83,3 +83,4 @@ dialog{border:0;color:var(--ink);background:var(--bg);padding:0}dialog::backdrop
 /* Tempo de subida */
 .tmp{padding:18px 22px;background:#0c2011;border-top:1px solid #35513b;color:#fff}.tl{display:grid;grid-template-columns:76px minmax(0,1fr) 56px;gap:12px;align-items:center;margin-bottom:10px;font:600 16px Archivo,Arial,sans-serif}.tl i{display:block;height:14px;background:#27432e}.tl i b{display:block;height:100%;background:var(--orange)}.tl.es i b{background:#c3cdd1}.tl time{text-align:right;font-size:20px;font-variant-numeric:tabular-nums}.la .tmp p{margin:12px 0 14px;font-size:15px;line-height:1.45}.tf{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;min-height:50px}.tf strong{font:640 18px/1.3 Archivo,Arial,sans-serif}
 @media(max-width:600px){.tmp{padding:16px 18px}.tf{min-height:88px;align-content:start}}
+.tl.off{color:#a9baad}.tl.off i b{opacity:.4}

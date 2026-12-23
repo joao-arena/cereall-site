@@ -46,20 +46,20 @@ $('sim2').innerHTML=`<svg viewBox="0 0 800 600" aria-hidden="true">
 <path stroke="#33433a" stroke-width="7" d="M140 118v408M204 118v408M136 120h72"/><path stroke="#5d6f64" stroke-width="3" d="${vezes(10,i=>`M140 ${126+i*40}l64 40M204 ${126+i*40}l-64 40`)}"/><path stroke="#33433a" stroke-width="5" d="M204 260h86M204 400h86"/>
 <g id="cab"><path fill="#14301b" opacity=".25" d="M144-92h56V0h-56z"/><g id="tc" transform="translate(166 -5)">${tec}</g><path fill="#d92b2b" d="M180-19h18v14h-18z"/><path fill="none" stroke="#f47129" stroke-width="6" d="M144-95h56V-3h-56zM144-40h56"/><path fill="#f47129" d="M140-8h64V0h-64z"/></g>
 <g id="esc">${tec}<path fill="#d92b2b" d="M-26-40h14v14h-14z"/></g>
-<g id="rel" display="none" font-family="Archivo,Arial,sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff"><path fill="#14301b" d="M112 44h120v54H112zM628 84h120v54H628z"/><text id="r1" x="172" y="84"></text><text id="r2" x="688" y="124"></text></g></svg>`;
-let sobe=false,t=5200,corre=false;
+<g font-family="Archivo,Arial,sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff"><g id="relE"><path fill="#14301b" d="M112 44h120v54H112z"/><text id="r1" x="172" y="84"></text></g><g id="relS"><path fill="#14301b" d="M628 84h120v54H628z"/><text id="r2" x="688" y="124"></text></g></g></svg>`;
+// modo: quem está subindo e sendo cronometrado
+let modo='escada',t=0,chegou=false;
 const S=CONFIG.subida,maior=Math.max(S.escada,S.elevador),DUR=12000;
 const hora=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),falado=s=>[Math.floor(s/60)&&Math.floor(s/60)+' min',s%60&&s%60+' s'].filter(Boolean).join(' e ');
-const placar=s=>{[['elevador','r1','te','be'],['escada','r2','ts','bs']].forEach(([k,r,n,b])=>{const v=Math.min(s,S[k]);$(r).textContent=$(n).textContent=hora(v);$(b).style.width=v/maior*100+'%'})};
-const fim=()=>{$('tr').textContent=S.escada===S.elevador?'Os dois chegam juntos.':`${S.escada>S.elevador?'O elevador':'A escada'} chega ${falado(Math.abs(S.escada-S.elevador))} antes.`;$('tb').textContent='Comparar de novo'};
-$('tn').textContent=`${S.exemplo?'Tempos de exemplo':'Tempos medidos'}, em um silo de ${S.altura} m. O tempo muda com a altura, o equipamento e quem sobe.`;placar(maior);
-const suave=x=>x*x*(3-2*x);
-function cena(){if(corre){const s=Math.min(maior,t/DUR*maior);$('cab').setAttribute('transform',`translate(0 ${526-Math.min(1,s/S.elevador)*334})`);$('tc').style.display=$('esc').style.display='';$('esc').setAttribute('transform',`translate(${645+(s<S.escada?Math.sin(t/260)*2:0)} ${526-Math.min(1,s/S.escada)*334})`);placar(s);if(s>=maior&&corre!=='fim'){corre='fim';fim()}return}
-let y=526,p=t%15000;if(sobe){const q=p<5000?suave(p/5000):p<8500?1:p<13500?1-suave((p-8500)/5000):0;y=526-q*334}
-$('cab').setAttribute('transform',`translate(0 ${y})`);$('tc').style.display=sobe?'':'none';
-const e=(t%22000)/22000,ye=526-Math.min(1,e*1.12)*334;$('esc').style.display=sobe?'none':'';$('esc').setAttribute('transform',`translate(${645+Math.sin(t/260)*2} ${ye})`)}
-cena();
-chave('sw2','msg2',['Desligado: o técnico sobe pela escada, carregando as ferramentas. Ligue para ver a diferença.','Ligado: técnico e ferramentas sobem juntos até a passarela do silo.'],v=>{corre=false;$('rel').setAttribute('display','none');placar(maior);$('tr').textContent='';$('tb').textContent='Comparar os tempos';sobe=v;t=calm?6000:0;cena()});
-$('tb').onclick=()=>{corre=sobe=true;t=calm?DUR:0;$('sw2').setAttribute('aria-checked',true);$('msg2').textContent='Comparando: os dois saem do chão ao mesmo tempo.';$('rel').removeAttribute('display');$('tr').textContent='';$('tb').textContent='Começar de novo';cena()};
+const placar=s=>{[['elevador','r1','te','be'],['escada','r2','ts','bs']].forEach(([k,r,n,b])=>{const v=modo==='ambos'||modo===k?Math.min(s,S[k]):S[k];$(b).closest('.tl').classList.toggle('off',modo!=='ambos'&&modo!==k);$(r).textContent=$(n).textContent=hora(v);$(b).style.width=v/maior*100+'%'})};
+const fim=()=>{chegou=true;$('tr').textContent=modo!=='ambos'?`${modo==='elevador'?'Pelo elevador':'Pela escada'}: ${falado(S[modo])} até o alto.`:S.escada===S.elevador?'Os dois chegam juntos.':`${S.escada>S.elevador?'O elevador':'A escada'} chega ${falado(Math.abs(S.escada-S.elevador))} antes.`;if(modo==='ambos')$('tb').textContent='Comparar de novo'};
+$('tn').textContent=`${S.exemplo?'Tempos de exemplo':'Tempos medidos'}, em um silo de ${S.altura} m. O tempo muda com a altura, o equipamento e quem sobe.`;
+function cena(){const alvo=modo==='ambos'?maior:S[modo];let s=t/DUR*maior;if(modo!=='ambos'&&!calm&&s>alvo+maior*.3)s=t=0;s=Math.min(alvo,s);
+const e=modo!=='escada',d=modo!=='elevador';$('cab').setAttribute('transform',`translate(0 ${526-(e?Math.min(1,s/S.elevador)*334:0)})`);$('tc').style.display=e?'':'none';$('esc').style.display=d?'':'none';$('esc').setAttribute('transform',`translate(${645+(s<S.escada?Math.sin(t/260)*2:0)} ${526-Math.min(1,s/S.escada)*334})`);
+$('relE').style.display=e?'':'none';$('relS').style.display=d?'':'none';placar(s);if(s>=alvo&&!chegou)fim()}
+const parte=m=>{modo=m;chegou=false;t=calm?DUR:0;$('tr').textContent='';$('tb').textContent=m==='ambos'?'Começar de novo':'Comparar os dois juntos';cena()};
+parte('escada');
+chave('sw2','msg2',['Desligado: o técnico sobe pela escada, carregando as ferramentas. Ligue para contar o tempo do elevador.','Ligado: técnico e ferramentas sobem juntos. Desligue para contar o tempo da escada.'],v=>parte(v?'elevador':'escada'));
+$('tb').onclick=()=>{$('sw2').setAttribute('aria-checked',true);$('msg2').textContent='Comparando: os dois saem do chão ao mesmo tempo.';parte('ambos')};
 rodar('sim2',d=>{t+=d;cena()});
 }
