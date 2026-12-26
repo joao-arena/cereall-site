@@ -27,4 +27,9 @@ const mv=d=>el('car').scrollBy({left:d*el('car').clientWidth*.6,behavior:'smooth
 // Barra do celular: aparece depois da abertura e some no diagnóstico e no contato
 if(CONFIG.whatsapp)el('fxw').href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Olá! Vi o site da Cereall e quero falar com a equipe.');else el('fxw').hidden=true;
 const vis=new Set(),io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));el('fix').classList.toggle('off',vis.size>0)});['inicio','diagnostico','contato'].forEach(i=>io.observe(el(i)));
+
+// Últimos serviços feitos: a seção e o item do menu só aparecem quando existe algum publicado
+Dados.publicados().then(l=>{if(!l.length)return;el('fcg').innerHTML=l.slice(0,3).map(Caso.cartao).join('');el('feitos').hidden=false;el('nob').href='servicos.html';el('nob').textContent='Serviços feitos'}).catch(()=>{});
+// Vindo da página de um serviço, o diagnóstico já abre no tipo certo
+const q=new URLSearchParams(location.search).get('servico');if(q&&q!=='outro'&&Object.hasOwn(TIPOS,q))window.diagnostico(q);
 }

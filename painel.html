@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Painel de serviços | Cereall</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="estilo.css"></head><body class="pn">
+<header class="topo"><a class="l" href="index.html"><img src="logo.svg" alt="" width="46" height="46">Cereall</a><a class="t vs" href="servicos.html">Ver no site</a><button class="t" id="sair" type="button" hidden>Sair</button></header>
+<p class="tt" id="tt" hidden>Modo de teste: o que você cadastrar fica só neste aparelho e ninguém mais vê.</p>
+<main class="w">
+<form id="login" class="lg" hidden><h1>Painel de serviços</h1><p>Entre para cadastrar os serviços feitos.</p><label>E-mail<input id="le" type="email" autocomplete="username" required></label><label>Senha<input id="ls" type="password" autocomplete="current-password" required></label><p class="err" id="lr" role="alert"></p><button class="b" id="lb">Entrar</button></form>
+<section id="ger" hidden><div class="ph1"><h1>Serviços feitos</h1><button class="b o" id="novo" type="button">Cadastrar serviço</button></div><ul class="ls" id="ls1"></ul><p id="vz" role="status"></p></section>
+<form id="ed" hidden novalidate><button class="t" type="button" id="volta">Voltar para a lista</button><h1 id="et" tabindex="-1">Novo serviço</h1>
+<div class="tb" id="eabas" role="tablist" aria-label="Partes do cadastro"><button type="button" role="tab" id="et0" aria-controls="ep0">Texto</button><button type="button" role="tab" id="et1" aria-controls="ep1">Fotos</button><button type="button" role="tab" id="et2" aria-controls="ep2">Vídeos</button><button type="button" role="tab" id="et3" aria-controls="ep3">Como fica</button></div>
+<div role="tabpanel" id="ep0" aria-labelledby="et0"><div class="f">
+<label class="all">Título do serviço<input id="titulo" maxlength="120" placeholder="Ex.: Captação de pó na moega de descarga"></label>
+<label>Tipo de serviço<select id="tipo"></select></label><label>Cidade e estado<input id="cidade" maxlength="80"></label>
+<label>Mês<select id="mes"></select></label><label>Ano<select id="ano"></select></label>
+<label class="all">Nome do cliente<input id="cliente" maxlength="120"></label><label class="ck all"><input type="checkbox" id="mostrar_cliente"><span>Mostrar o nome no site. Marque só se o cliente autorizou.</span></label>
+<label class="all">Como estava antes<small>O problema que o cliente tinha.</small><textarea id="antes" rows="4" maxlength="5000"></textarea></label>
+<label class="all">O que foi feito<small>O que a Cereall projetou, instalou ou trocou. Deixe uma linha em branco para começar outro parágrafo.</small><textarea id="feito" rows="7" maxlength="5000"></textarea></label>
+<label class="all">Como ficou<small>O resultado para o cliente.</small><textarea id="resultado" rows="4" maxlength="5000"></textarea></label></div></div>
+<div role="tabpanel" id="ep1" aria-labelledby="et1"><label class="up" id="uf"><input type="file" id="ff" accept="image/*" multiple><b>Escolher fotos</b><span>Pode escolher várias de uma vez ou arrastar para cá. A primeira vira a capa.</span></label><p class="dc">Marque uma foto como "Antes" e outra como "Depois" para o site mostrar a comparação das duas.</p><ul class="mi" id="lf"></ul></div>
+<div role="tabpanel" id="ep2" aria-labelledby="et2"><label class="up" id="uv"><input type="file" id="fv" accept="video/mp4,video/webm,video/quicktime" multiple><b>Escolher vídeo do aparelho</b><span>Até 50 MB cada. Vídeo maior: coloque no YouTube e cole o link abaixo.</span></label><div class="ly"><label>Link do YouTube<input id="yt" type="url" placeholder="https://youtu.be/..."></label><button class="b" type="button" id="yb">Adicionar</button></div><ul class="mi" id="lv"></ul></div>
+<div role="tabpanel" id="ep3" aria-labelledby="et3"><div id="pre"></div></div>
+<div class="sb"><p id="st" role="status"></p><button class="t" type="button" id="apaga">Apagar serviço</button><button class="b k" type="button" id="rasc">Salvar rascunho</button><button class="b o" type="button" id="publ">Publicar no site</button></div></form>
+</main>
+<dialog id="cf"><p id="cft"></p><div class="n"><button class="b o" type="button" id="cs"></button><button class="t" type="button" id="cn">Cancelar</button></div></dialog>
+<script src="config.js"></script><script src="dados.js"></script><script src="caso.js"></script><script src="painel.js"></script></body></html>

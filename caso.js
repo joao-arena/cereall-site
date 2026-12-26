@@ -1,0 +1,28 @@
+// Desenha um serviço feito: abas "O que foi feito", "Fotos" e "Vídeos". Usado no site e na prévia do painel.
+const Caso=(()=>{
+const h=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),par=t=>String(t||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${h(p).replace(/\n/g,'<br>')}</p>`).join('');
+const MES='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' '),FASE={antes:'Antes',durante:'Durante',depois:'Depois'};
+const quando=d=>d?`${MES[+d.slice(5,7)-1]} de ${d.slice(0,4)}`:'',meta=s=>[s.cliente_publico,s.cidade,quando(s.feito_em)].filter(Boolean);
+const leg=f=>[FASE[f.f],f.l].filter(Boolean).join(': ')||'Foto do serviço',yt=v=>/^[\w-]{11}$/.test(v.yt||'')?v.yt:'';
+const capa=s=>s.fotos?.[0]?Dados.url(s.fotos[0].m):s.videos?.[0]?.m?Dados.url(s.videos[0].m):yt(s.videos?.[0]||{})?`https://i.ytimg.com/vi/${s.videos[0].yt}/hqdefault.jpg`:'';
+const cartao=s=>`<a class="cs" href="servicos.html#s=${h(s.id)}">${capa(s)?`<img src="${h(capa(s))}" alt="" loading="lazy">`:'<i></i>'}<b>${h(s.titulo)}</b><span>${h(TIPOS[s.tipo]||'')}</span>${meta(s).length?`<span>${h(meta(s).join(', '))}</span>`:''}<em>${[s.fotos?.length&&s.fotos.length+(s.fotos.length>1?' fotos':' foto'),s.videos?.length&&s.videos.length+(s.videos.length>1?' vídeos':' vídeo')].filter(Boolean).join(' e ')}</em></a>`;
+let n=0;
+const mostra=(el,s,tit='h1')=>{const F=s.fotos||[],V=s.videos||[],k='c'+n++,a=F.find(f=>f.f==='antes'),d=F.find(f=>f.f==='depois');
+const texto=[['Como estava',s.antes],['O que a Cereall fez',s.feito],['Como ficou',s.resultado]].filter(x=>x[1]?.trim());
+const abas=[];
+if(texto.length||a&&d)abas.push(['O que foi feito',`<div class="hi">${a&&d?`<figure class="cmp"><div><img src="${h(Dados.url(d.p))}" alt="${h(leg(d))}"><img src="${h(Dados.url(a.p))}" alt="${h(leg(a))}"><span>Antes</span><span>Depois</span><u></u><input type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois"></div><figcaption>Arraste para comparar o antes e o depois.</figcaption></figure>`:F[0]?`<img class="hc" src="${h(Dados.url(F[0].p))}" alt="${h(leg(F[0]))}">`:''}<div>${texto.map(x=>`<h3>${x[0]}</h3>${par(x[1])}`).join('')}</div></div>`]);
+if(F.length)abas.push([`Fotos (${F.length})`,`<div class="fg">${F.map((f,i)=>`<figure><button type="button" data-f="${i}" aria-label="Ampliar: ${h(leg(f))}"><img src="${h(Dados.url(f.m))}" alt="${h(leg(f))}" loading="lazy">${FASE[f.f]?`<span>${FASE[f.f]}</span>`:''}</button>${f.l?`<figcaption>${h(f.l)}</figcaption>`:''}</figure>`).join('')}</div>`]);
+if(V.length)abas.push([`Vídeos (${V.length})`,`<div class="vg">${V.map((v,i)=>`<figure>${yt(v)?`<button type="button" class="yt" data-y="${yt(v)}" aria-label="Assistir: ${h(v.l||'vídeo do serviço')}"><img src="https://i.ytimg.com/vi/${yt(v)}/hqdefault.jpg" alt=""><i></i></button>`:`<video controls playsinline preload="none"${v.m?` poster="${h(Dados.url(v.m))}"`:' '} src="${h(Dados.url(v.p))}"></video>`}${v.l?`<figcaption>${h(v.l)}</figcaption>`:''}</figure>`).join('')}</div>`]);
+el.innerHTML=`<${tit} tabindex="-1" class="ct">${h(s.titulo||'Serviço sem título')}</${tit}><dl class="cm">${[['Serviço',TIPOS[s.tipo]],['Cliente',s.cliente_publico],['Local',s.cidade],['Quando',quando(s.feito_em)]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${h(x[1])}</dd></div>`).join('')}</dl>
+<div class="tb" role="tablist" aria-label="Sobre este serviço">${abas.map((x,i)=>`<button type="button" role="tab" id="${k}t${i}" aria-controls="${k}p${i}">${x[0]}</button>`).join('')}</div>${abas.map((x,i)=>`<div role="tabpanel" id="${k}p${i}" aria-labelledby="${k}t${i}">${x[1]}</div>`).join('')}`;
+abre(el.querySelector('.tb'));
+const c=el.querySelector('.cmp input');if(c)c.oninput=()=>c.parentElement.style.setProperty('--x',c.value+'%');
+el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>amplia(F,+b.dataset.f));
+el.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${b.dataset.y}?autoplay=1&rel=0`;f.allow='autoplay; fullscreen; encrypted-media';f.allowFullscreen=true;f.title='Vídeo do serviço';b.replaceWith(f)})};
+// Abas com teclado; ao trocar, os vídeos param
+const abre=(tb,muda)=>{const B=[...tb.children],vai=(i,foco)=>B.forEach((b,j)=>{const v=i===j,p=document.getElementById(b.getAttribute('aria-controls'));b.setAttribute('aria-selected',v);b.tabIndex=v?0:-1;p.hidden=!v;if(!v)p.querySelectorAll('video').forEach(x=>x.pause());if(v){if(foco)b.focus();muda?.(i)}});
+B.forEach((b,i)=>{b.onclick=()=>vai(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vai((i+d+B.length)%B.length,true)}}});if(B.length)vai(0);return vai};
+let ld,F=[],at=0;
+const amplia=(l,i)=>{F=l;if(!ld){document.body.insertAdjacentHTML('beforeend','<dialog id="ld" aria-label="Foto ampliada"><div><button class="fx" data-v="-1" aria-label="Foto anterior">‹</button><button class="fx" data-v="1" aria-label="Próxima foto">›</button><button class="fx" data-v="0" aria-label="Fechar">×</button></div><img alt=""><p></p></dialog>');ld=document.getElementById('ld');ld.querySelectorAll('button').forEach(b=>b.onclick=()=>+b.dataset.v?foto(at+ +b.dataset.v):ld.close());ld.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)foto(at+d)}}ld.querySelectorAll('[data-v="1"],[data-v="-1"]').forEach(b=>b.hidden=F.length<2);foto(i);ld.showModal()};
+const foto=i=>{at=(i+F.length)%F.length;const m=ld.querySelector('img');m.src=Dados.url(F[at].p);m.alt=leg(F[at]);ld.querySelector('p').textContent=`${leg(F[at])} (${at+1} de ${F.length})`};
+return{mostra,cartao,abre,h,quando,capa}})();
